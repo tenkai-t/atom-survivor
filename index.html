@@ -346,4 +346,14 @@ function title(){pvTok++;st='title';if(!unl(SEL.c))SEL.c=0;SEL.sh=SEL.c;ov.class
  const rf=()=>{chs.innerHTML=CH.map((c,i)=>unl(i)?'<button data-i="'+i+'" style="font-size:15px;padding:10px;text-align:left;'+(SEL.c===i?'background:#1a6b4a;border-color:#5f9':'')+'">'+c.n+'</button>':'<button disabled style="font-size:13px;padding:10px;text-align:left;opacity:.5">'+c.n+'（未解放）<small style="display:block;font-weight:400;font-size:11px">'+lockTxt(c)+'</small></button>').join('');const c=CH[SEL.c];cd.innerHTML='<b>'+c.n+'</b><br>初期装備：'+c.eq+'<br>固有：'+c.pa+'<br>弱点：'+c.de+'<br>枠：'+c.sl;chs.querySelectorAll('button[data-i]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();SEL.c=+b.dataset.i;SEL.sh=SEL.c;sv();rf()})};rf();document.getElementById('st').onclick=start;document.getElementById('ck').onclick=custom;document.getElementById('ak').onclick=achv;document.getElementById('rk0').onclick=rankScr;bindName()}
 title();
 requestAnimationFrame(loop);
-</script></body></html>
+</script>
+<script>
+// オフライン対応（Service Worker登録）
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body></html>
