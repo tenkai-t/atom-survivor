@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const num=n=>Number(n).toLocaleString('ja-JP');
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(Math.max(0,t)%60)).padStart(2,'0');
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-const write=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch{}};
+const write=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v));return true}catch{return false}};
 const prefs={vol:45,flash:true,shake:true,taught:false,...read('as_settings',{})};
 function storePrefs(){write('as_settings',prefs)}
 const hooks={};
@@ -24,6 +24,7 @@ const icons={
  star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
  check:'M4 12l5 5L20 6',
+ edit:'M4 16L16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1z M14 6l4 4',
  home:'M3 11l9-8 9 8m-16-1v11h5v-7h4v7h5V10',
  target:'M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4.4 2.65Q12 12 12 14m0 3v.1'
@@ -100,7 +101,13 @@ function characters(i=SEL.c){
   });
 }
 function pairs(p){return '<dl>'+p.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+'</dl>'}
-function inputName(){return '<input id="pn" maxlength="8" aria-label="プレイヤー名" placeholder="GUEST">'}
+function inputName(){return '<input id="pn" maxlength="8" aria-label="プレイヤー名" placeholder="GUEST" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false">'}
+function bindName(){
+  const input=$('pn');
+  input.value=pname;
+  input.oninput=input.onchange=e=>{if(!e.isComposing)rememberName(input.value)};
+  input.addEventListener('compositionend',()=>rememberName(input.value));
+}
 function settings(back=title){
   menu('設定','',`<div class="box">
     <label class="spread">プレイヤー名 ${inputName()}</label>
@@ -126,10 +133,61 @@ function achv(){
   const count=AC.filter(a=>ach[a[0]]).length;
   menu('実績',count+' / '+AC.length,`<progress value="${count}" max="${AC.length}"></progress><div class="list">${AC.map(a=>`<div class="item ${ach[a[0]]?'lit':''}">${icon(ach[a[0]]?'trophy':'lock')}<div><b>${a[0]}</b><small>${a[2]}</small></div></div>`).join('')}</div>`);
 }
-function rankScr(back=title){
-  menu('ランキング','端末内 TOP 10',`<label class="spread">プレイヤー名 ${inputName()}</label>
-  <div class="list">${rank.length?rank.map((e,i)=>`<div class="item ${e.d===lastD?'lit':''}"><strong>${i+1}</strong><div><b>${esc(e.n)}</b><small>${CH[e.c]?.n||''} ・ ${symbol(e.l+1)} ・ ボス ${+e.b}体</small></div><b>${num(e.s)}</b></div>`).join(''):'<p>まだ記録がありません</p>'}</div>`,{},back);
-  bindName();
+const isGuest=e=>!String(e.n??'').trim()||e.n==='GUEST';
+const runInfo=e=>`${CH[e.c]?.n||''} ・ ${symbol(e.l+1)} ・ ボス ${+e.b}体`;
+function scoreNameForm(result=false){
+  return `<div class="score-name">
+    <div class="spread"><label for="pn">${result?'今回の名前':'プレイヤー名'}</label>
+      <small id="nameStatus" role="status">8文字まで${result?' ・ 自動保存':''}</small></div>
+    <div class="row">${inputName()}${button('saveName',result?'決定':'保存','blue','check')}</div>
+  </div>`
+}
+function bindScoreName(entry,onSaved){
+  const input=$('pn'),status=$('nameStatus'),submit=$('saveName');
+  // On results, save committed text even if the next tap goes straight to retry.
+  // Editing a historical guest run always requires an explicit save.
+  input.value=isGuest(entry)?(onSaved?cleanName(pname):''):entry.n;
+  function saveName(){
+    const error=renameScore(entry,input.value);
+    status.textContent=error||'保存しました';
+    status.className=error?'gold':'accent';
+    return !error
+  }
+  if(!onSaved){
+    input.oninput=input.onchange=e=>{if(!e.isComposing)saveName()};
+    input.addEventListener('compositionend',saveName);
+  }
+  submit.onclick=()=>{
+    if(!saveName())return;
+    input.value=isGuest(entry)?'':entry.n;
+    input.blur();
+    onSaved?.()
+  };
+  input.onkeydown=e=>{
+    if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit.click()}
+  };
+}
+function rankScr(back=title,selected=null){
+  menu('ランキング','端末内 TOP 10',rank.length?`<div class="list scores">${rank.map((e,i)=>{
+    const current=e===S.rankEntry,edit=isGuest(e)||current;
+    return `<div class="score-row ${current||e===selected?'lit':''}">
+      <strong>${i+1}</strong><b dir="auto">${esc(e.n||'GUEST')}</b><b>${num(e.s)}</b>
+      <small>${runInfo(e)}</small>
+      ${edit?`<button class="edit-name" data-edit="${i}">${icon('edit')}<span class="sr">${i+1}位の</span>${isGuest(e)?'名前を入力':'名前を変更'}</button>`:''}
+    </div>`
+  }).join('')}</div>`:'<p class="center">まだ記録がありません</p>',{},back);
+  for(const btn of ov.querySelectorAll('[data-edit]')){
+    const i=+btn.dataset.edit,entry=rank[i];
+    btn.onclick=()=>{
+      const close=()=>rankScr(back,entry);
+      menu(isGuest(entry)?'名前を入力':'名前を変更',`${i+1}位`,`
+        <div class="center"><div class="score">${num(entry.s)}</div><p>${runInfo(entry)}</p></div>
+        ${scoreNameForm()}${button('cancel','キャンセル','plain')}`,{cancel:close},close);
+      bindScoreName(entry,close);
+      $('pn').focus();$('pn').select()
+    }
+  }
+  if(selected)ov.querySelectorAll('.score-row')[rank.indexOf(selected)]?.scrollIntoView({block:'center'});
 }
 function custom(){
   const opts=[['メインカラー','col',COLS],['サブカラー','ac',COLS],['刻印','mk',['なし','元素']],['弾','bl',['┃','●','◆','✦','○','‖','▲','✕']],['オーラ','au',['なし','パルス','リング','グロー','きらめき']],['軌跡','tr',['なし','ライン','火花','もや','ひろがり','ながれ']]];
@@ -268,6 +326,7 @@ function results(){
     <h1>${win?'LAB CLEAR':s.cause==='timeout'?'TIME UP':'GAME OVER'}</h1>
     <div class="score">${l?clock(s.t):num(s.score)}</div>${summ}
     <p>到達　${label(s.lvl)}　Lv.${s.lvl}</p></div>
+    ${s.rankEntry?scoreNameForm(true)+(s.rk>=10?'<small class="center">今回はTOP 10圏外です。名前は次回も使えます。</small>':''):''}
     <div class="box tip">${win?'実験成功！ 同じ融合を通常モードでも狙おう。':causeText(s.cause)}
       ${!l&&s.lvl===1?'<small>He まであと '+Math.max(0,s.need-s.xp)+' 経験値。黄色い電子を集めよう。</small>':''}
       ${!l&&s.reward?'<small class="gold">'+s.reward+'</small>':''}</div>
@@ -278,7 +337,8 @@ function results(){
     ${button('home','タイトルへ','plain','home')}`,'panel results',{
       go:()=>start(l,s.goal),normal:()=>start(null,l.k),courses:hooks.lab,
       hm:characters,home:title,rk:()=>rankScr(results),sx:shareX
-    })
+    });
+  if(s.rankEntry)bindScoreName(s.rankEntry)
 }
 function shareX(){
   const t='アトム・サバイバーで '+S.score+' 点！ '+label(S.lvl)+'（Lv'+S.lvl+'）／ボス'+S.bd+'体撃破 #アトムサバイバー';

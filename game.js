@@ -12,7 +12,7 @@ function rs(){
   space();
 }
 let SAB=0;
-let best=0,ach={},bossTotal=0,bestLv=1,rank=[],pname='',lastD=0;
+let best=0,ach={},bossTotal=0,bestLv=1,rank=[],pname='';
 try{best=+localStorage.getItem('as_best')||0;ach=JSON.parse(localStorage.getItem('as_ach')||'{}');if(ach['Og到達']){ach['オガネソンに到達']=1;delete ach['Og到達']}bossTotal=+localStorage.getItem('as_bk')||0;bestLv=+localStorage.getItem('as_blv')||1}catch(e){}try{rank=JSON.parse(localStorage.getItem('as_rank')||'[]')||[];pname=localStorage.getItem('as_name')||''}catch(e){}
 function save(){try{localStorage.setItem('as_best',best);localStorage.setItem('as_ach',JSON.stringify(ach));localStorage.setItem('as_bk',bossTotal);localStorage.setItem('as_blv',bestLv)}catch(e){}}
 const EL=['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr','Rb','Sr','Y','Zr','Nb','Mo','Tc','Ru','Rh','Pd','Ag','Cd','In','Sn','Sb','Te','I','Xe','Cs','Ba','La','Ce','Pr','Nd','Pm','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu','Hf','Ta','W','Re','Os','Ir','Pt','Au','Hg','Tl','Pb','Bi','Po','At','Rn','Fr','Ra','Ac','Th','Pa','U','Np','Pu','Am','Cm','Bk','Cf','Es','Fm','Md','No','Lr','Rf','Db','Sg','Bh','Hs','Mt','Ds','Rg','Cn','Nh','Fl','Mc','Lv','Ts','Og'];
@@ -315,5 +315,32 @@ let SEL={c:0,col:0,ac:0,sh:0,bl:0,tr:0,mk:0,au:0};try{Object.assign(SEL,JSON.par
 function sv(){try{localStorage.setItem('as_sel',JSON.stringify(SEL))}catch(e){}}
 
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function bindName(){const pn=document.getElementById('pn');if(!pn)return;pn.value=pname;pn.oninput=pn.onchange=()=>{pname=pn.value.slice(0,8);try{localStorage.setItem('as_name',pname)}catch(e){}}}
-function addRank(s){const e={n:pname||'GUEST',s:s.score,c:s.cc,l:Math.min(s.lvl-1,117),b:s.bd,d:Date.now()};lastD=e.d;rank.push(e);rank.sort((a,b)=>b.s-a.s||a.d-b.d);const i=rank.indexOf(e);rank=rank.slice(0,10);try{localStorage.setItem('as_rank',JSON.stringify(rank))}catch(x){}return i}
+function cleanName(value){return (value||'').trim().slice(0,8).replace(/[\uD800-\uDBFF]$/,'').trimEnd()}
+function rememberName(value){
+  pname=cleanName(value);
+  try{localStorage.setItem('as_name',pname);return true}catch{return false}
+}
+function addRank(s){
+  // Keep the exact run, including on ties. Editing a name never inserts a second score.
+  const entry=s.rankEntry={n:cleanName(pname)||'GUEST',s:s.score,c:s.cc,l:Math.min(s.lvl-1,117),b:s.bd,d:Date.now()};
+  rank.push(entry);
+  rank.sort((a,b)=>b.s-a.s||a.d-b.d);
+  const i=rank.indexOf(entry);
+  rank=rank.slice(0,10);
+  if(i<10)write('as_rank',rank);
+  return i
+}
+function renameScore(entry,value){
+  const name=cleanName(value),i=rank.indexOf(entry);
+  if(i>=0){
+    // Never replace a newer ranking from another tab with this screen's copy.
+    const rows=read('as_rank',null);
+    if(!Array.isArray(rows)||JSON.stringify(rows[i])!==JSON.stringify(entry))
+      return '記録を読み直してください';
+    rows[i].n=name||'GUEST';
+    if(!write('as_rank',rows))return '保存できませんでした';
+  }
+  entry.n=name||'GUEST';
+  if(entry===S.rankEntry&&!rememberName(name))return '次回の名前を保存できませんでした';
+  return ''
+}

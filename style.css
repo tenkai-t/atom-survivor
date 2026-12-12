@@ -66,6 +66,22 @@ dl{font-size:13px;margin-top:8px}dl>div{display:grid;grid-template-columns:minma
 button.on,button[aria-pressed=true]{background:#12405c;color:#9ffffb;border-color:var(--a)}
 label.spread{min-height:54px;font-size:14px}input{accent-color:#61e0fd}
 input:not([type]){width:55%;border:1px solid var(--line);background:#040e29;padding:6px 12px;font-size:16px;border-radius:10px;user-select:auto;-webkit-user-select:auto}
+.score-name{background:var(--glass);border:1px solid #69daff60;border-radius:16px;padding:11px 14px}
+.score-name .spread{margin-bottom:7px;font-size:13px;font-weight:700}
+.score-name .spread small{text-align:right}
+.score-name #pn{flex:1;width:0;min-width:0;height:44px;cursor:text}
+.score-name #pn:focus{outline:2px solid var(--a);outline-offset:1px}
+.score-name button{height:44px;min-height:44px;border-radius:11px;color:var(--a);font-size:14px}
+.score-name .ic,.edit-name .ic{width:16px;height:16px}
+.scores{padding:0 12px}
+.score-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:13px 0;scroll-margin-top:56px}
+.score-row+.score-row{border-top:1px solid var(--line)}
+.score-row strong{grid-row:1/3;text-align:center;font-variant-numeric:tabular-nums}
+.score-row b{overflow-wrap:anywhere}
+.score-row b:last-of-type{text-align:right;font-variant-numeric:tabular-nums}
+.score-row small{grid-column:2/-1}
+.score-row:has(.edit-name) small{grid-column:2}
+.edit-name{background:#163355;border-color:#72e6ff5c;color:#9af2ff;min-height:42px;padding:6px 9px;font-size:12px;gap:4px;border-radius:11px;justify-self:end}
 input[type=checkbox]{width:22px;height:22px}
 progress{width:100%;accent-color:var(--a);height:10px}
 #pv{width:100%;height:124px;object-fit:contain;position:sticky;top:50px;background:#060d20ec;z-index:1;border-radius:16px}
@@ -82,6 +98,8 @@ progress{width:100%;accent-color:var(--a);height:10px}
 .score{font:italic 900 49px/1.2 system-ui;color:#8cf7ff;letter-spacing:.035em;margin:4px}
 .results .center p{margin:7px 0 0}.tip{font-size:14px;border-left:3px solid var(--a)}.tip small{margin-top:6px}
 @media(max-height:730px){
+  .results .shell{gap:8px}.results .score{font-size:40px;margin:0}.results .center p{margin-top:3px}
+  .results .score-name{padding:8px 12px}
   .brand{margin-top:12px}.home .shell{min-height:564px}.pilot{padding:9px 14px;min-height:59px}.pilot b{font-size:17px}
   .twins button{min-height:49px}.goal{font-size:12px;min-height:36px}nav{margin-top:15px;padding-top:9px}
   .shell{gap:10px}.card{padding:9px 10px}.cards{gap:6px}.box{padding:13px}.card small{line-height:1.45}

@@ -85,6 +85,43 @@ with sync_playwright() as pw:
       start(); S.lvl=118; evolution(S); S.lvl++; evolution(S);
       return progress.reached===118 && countPrizes()===7 && symbol(S.lvl)==='Og';
     }""")
+    # A tied score belongs to this run, not to the first row with that score.
+    page.evaluate("() => {start(); S.score=80000; over('shot')}")
+    page.wait_for_selector(".results #pn")
+    original = page.evaluate("JSON.parse(localStorage.as_rank)")
+    assert [r["n"] for r in original] == ["Player", "GUEST"]
+    page.locator("#pn").evaluate("""input => {
+      input.value='あお';
+      input.dispatchEvent(new InputEvent('input',{isComposing:true}));
+    }""")
+    assert page.evaluate("JSON.parse(localStorage.as_rank)") == original
+    page.locator("#pn").evaluate("input => input.dispatchEvent(new CompositionEvent('compositionend'))")
+    assert page.evaluate("JSON.parse(localStorage.as_rank)[1].n") == "あお"
+    page.click("#rk")
+    assert page.evaluate("JSON.parse(localStorage.as_rank)") == [original[0], dict(original[1], n="あお")]
+    page.click('[data-edit="1"]')
+    page.fill("#pn", "みどり")
+    page.press("#pn", "Enter")
+    page.click("#back")
+    assert page.input_value("#pn") == "みどり"
+    page.fill("#pn", "  ")
+    page.click("#go")
+    assert page.evaluate("JSON.parse(localStorage.as_rank)") == original
+    # Reopen a guest score created before a player name was set. Cancelling is a no-op.
+    page.evaluate("localStorage.setItem('as_name','そら')")
+    page.reload()
+    page.click("#rank")
+    page.click('[data-edit="1"]')
+    assert page.input_value("#pn") == "そら"
+    page.fill("#pn", "別の名前")
+    page.click("#cancel")
+    assert page.evaluate("JSON.parse(localStorage.as_rank)") == original
+    page.click('[data-edit="1"]')
+    page.click("#saveName")
+    page.reload()
+    page.click("#rank")
+    assert page.evaluate("JSON.parse(localStorage.as_rank)") == [original[0], dict(original[1], n="そら")]
+    assert "そら" in page.locator(".score-row").last.inner_text()
     for width,height in [(375,667),(390,844),(430,932),(1366,850)]:
         page.set_viewport_size({"width":width,"height":height})
         page.evaluate("title()")
