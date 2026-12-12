@@ -1,7 +1,7 @@
 // Keep a complete release together, including after an offline relaunch.
-const CACHE='atom-survivor-v2.4.1';
+const CACHE='atom-survivor-v2.5.0';
 const files=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png',
-  './icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-32.png','./style.css','./elements.js','./game.js','./scenes.js','./app.js','./fusion.js','./lab.js','./facts.js','./album.js'];
+  './icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-32.png','./style.css','./elements.js','./game.js','./scenes.js','./app.js','./fusion.js','./lab.js','./facts.js','./album.js','./skins.js','./closet.js','./closet.css'];
 const url=p=>new URL(p,self.registration.scope).href;
 const assets=new Set(files.map(url));
 self.addEventListener('install',event=>{

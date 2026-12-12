@@ -63,40 +63,6 @@ function space(){
   fade.addColorStop(0,'#04081900');fade.addColorStop(.42,'#050a20e0');fade.addColorStop(1,'#030615ee');
   c.fillStyle=fade;c.fillRect(0,h*.44,w,h*.56);
 }
-function atom(c,x,y,k,t,sh,main,accent,small=false){
-  c.save();c.translate(x,y);c.scale(k,k);c.globalCompositeOperation='lighter';
-  glow(c,0,0,100,main,.21);
-  const rings=[[-.26,main],[.91,'#a785ff'],[-1.13,accent]];
-  for(let front=0;front<=1;front++){
-    if(front===1){
-      c.globalCompositeOperation='source-over';
-      const g=c.createRadialGradient(-9,-13,1,0,0,32);
-      g.addColorStop(0,'white');g.addColorStop(.34,'#e3fcff');g.addColorStop(.76,main);g.addColorStop(1,'#0f459b');
-      c.shadowBlur=22;c.shadowColor=main;c.fillStyle=g;c.strokeStyle='#ecffff';c.lineWidth=1.4;
-      c.beginPath();core(c,0,0,29,sh);c.fill();c.stroke();c.shadowBlur=0;
-      if(!small){mark(c,0,0,22,'H');aura(c,0,0,t,main,accent,2.15)}
-      c.globalCompositeOperation='lighter';
-    }
-    for(let i=0;i<3;i++){
-      const [ang,col]=rings[i],a=ang+.085*Math.sin(t*.8+i*2),q=(t*(.9+i*.17)+i*2.1)%TAU;
-      c.save();c.rotate(a);
-      const x=95*Math.cos(q),y=32*Math.sin(q),p=front?0:Math.PI;
-      c.beginPath();c.ellipse(0,0,95,32,0,p,p+Math.PI);
-      c.lineWidth=front?1.55:1.15;c.globalAlpha=front?.88:.62;
-      c.shadowBlur=small?0:9;c.shadowColor=col;c.strokeStyle=col;c.stroke();
-      if(!small){
-        c.beginPath();c.ellipse(0,0,101,36,0,p,p+Math.PI);
-        c.lineWidth=.55;c.globalAlpha=.36;c.stroke();c.globalAlpha=.95;
-      }
-      if((front&&y>=0)||(!front&&y<0)){
-        const size=front?6:4.6;glow(c,x,y,size*3.6,col,.88);
-        ball(c,x,y,size,col);ball(c,x-1,y-1,size*.61,'white');
-      }
-      c.restore();
-    }
-  }
-  c.restore();
-}
 function animateHero(t){
   const el=document.getElementById('hero');
   if(!el)return;
@@ -105,7 +71,8 @@ function animateHero(t){
   const g=el._size===w+'x'+h?el.getContext('2d'):fit(el,w,h);
   el._size=w+'x'+h;g.clearRect(0,0,w,h);
   const k=Math.min(w/245,h/198);
-  atom(g,w/2,h*.49+Math.sin(t*1.5)*2,k,t,SEL.sh,COLS[SEL.col],COLS[SEL.ac]);
+  const outfit=el.outfit??=Skins.equipped(SEL.c);
+  Skins.body(g,w/2,h*.49+Math.sin(t*1.5)*2,k*32,t,SEL.c,outfit);
 }
 function drawLaser(L){
   const active=L.t>L.tel,x=L.x-L.w/2;

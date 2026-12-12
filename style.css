@@ -84,9 +84,6 @@ input:not([type]){width:55%;border:1px solid var(--line);background:#040e29;padd
 .edit-name{background:#163355;border-color:#72e6ff5c;color:#9af2ff;min-height:42px;padding:6px 9px;font-size:12px;gap:4px;border-radius:11px;justify-self:end}
 input[type=checkbox]{width:22px;height:22px}
 progress{width:100%;accent-color:var(--a);height:10px}
-#pv{width:100%;height:124px;object-fit:contain;position:sticky;top:50px;background:#060d20ec;z-index:1;border-radius:16px}
-.group{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 12px}.group h4{width:100%}.group button{min-width:38px;min-height:38px;font-size:13px;border-radius:12px;padding:7px 10px}
-.group button.dot{width:37px;padding:4px;border-radius:50%}.dot:before{content:'';display:block;border-radius:50%;width:26px;height:26px;background:var(--dot)}
 #pz{position:fixed;top:calc(var(--top) + 4px);right:max(9px,calc(50% - 291px));display:flex;gap:4px;align-items:center;justify-content:center}
 #pz[hidden]{display:none}#pz i{width:3px;height:14px;background:#fff}
 #ov.picking,#ov.results{background:#04081ace}
@@ -128,7 +125,6 @@ progress{width:100%;accent-color:var(--a);height:10px}
 .tile span{display:flex;justify-content:space-between;font-size:10px;font-weight:450}
 .tile em{font-style:normal;color:#ffe283;position:relative}
 .tile b{margin:auto;font:800 21px/1.25 system-ui}.found{color:#b7fffc;background:linear-gradient(135deg,#174869,#0d2c48);border-color:#64edff94;box-shadow:0 0 15px #14cfff18,inset 0 0 15px #3cfaff12}
-.prize{color:#ffdc87;display:flex;align-items:center;gap:8px;font-size:13px}.prize .ic{width:18px;height:18px}
 .scrolltable{overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding-bottom:7px}
 .periodic{grid-template-columns:repeat(18,1fr);grid-template-rows:18px repeat(7,49px) 10px 49px 49px;min-width:836px;gap:4px;text-align:center}
 .periodic .tile{min-height:0;padding:5px;border-radius:8px}.periodic .tile b{font-size:17px}.periodic>span,.periodic>small{align-self:center;font-size:11px;color:#91aacd}

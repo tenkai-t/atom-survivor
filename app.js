@@ -12,6 +12,8 @@ if(!Array.isArray(rank))rank=[];
 rank=rank.filter(row=>row&&Number.isFinite(row.s)&&Number.isInteger(row.l));
 if(!ach||typeof ach!=='object')ach={};
 const icons={
+ trash:'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3M10 10v7m4-7v7',
+ plus:'M12 5v14M5 12h14',
  gear:'M10 2h4l.8 2.8 1.6.9 2.8-.6 2 3.5-2 2.1v2.5l2 2.2-2 3.5-2.8-.6-1.6.9L14 22h-4l-.8-2.8-1.6-.9-2.8.6-2-3.5 2-2.2v-2.5l-2-2.1 2-3.5 2.8.6 1.6-.9z M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0',
  trophy:'M6 3h12v5c0 5-3 8-6 8S6 13 6 8z M6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 4v5m-4 0h8',
  rank:'M3 20h5v-9H3z M9.5 20h5V5h-5z M16 20h5v-6h-5z',
@@ -35,7 +37,7 @@ function bind(map){for(const [key,fn] of Object.entries(map))if($(key))$(key).on
 function screen(content,kind='',events={}){
   stopDrag();
   PZ.hidden=true;ov.className=kind;ov.innerHTML=`<section class="shell">${content}</section>`;ov.scrollTop=0;
-  cv.hidden=st==='title';sky.classList.toggle('dim',st!=='title'||kind!=='home');
+  cv.hidden=st==='title'||kind==='wardrobe';sky.classList.toggle('dim',st!=='title'||kind!=='home');
   bind(events);
 }
 function header(text,sub=''){return `<header>${button('back','<span class="sr">もどる</span>','round','back')}<h2>${text}</h2><span>${sub}</span></header>`}
@@ -97,7 +99,7 @@ function characters(i=SEL.c){
     ${ok?button('choose','このキャラを選ぶ','primary'):`<div class="box gold">${need} で解放</div>`}
     <label class="spread">プレイヤー名 ${inputName()}</label>`,{choose:()=>{SEL.sh=SEL.c=i;sv();title()}});
   bindName();ov.querySelectorAll('[data-ch]').forEach((b,j)=>{
-    b.onclick=()=>characters(j);atom(b.querySelector('canvas').getContext('2d'),60,48,.47,j+1,j,COLS[j],COLS[j],true)
+    b.onclick=()=>characters(j);Skins.body(b.querySelector('canvas').getContext('2d'),60,48,15,j+1,j,Skins.equipped(j))
   });
 }
 function pairs(p){return '<dl>'+p.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+'</dl>'}
@@ -189,32 +191,6 @@ function rankScr(back=title,selected=null){
   }
   if(selected)ov.querySelectorAll('.score-row')[rank.indexOf(selected)]?.scrollIntoView({block:'center'});
 }
-function custom(){
-  const opts=[['メインカラー','col',COLS],['サブカラー','ac',COLS],['刻印','mk',['なし','元素']],['弾','bl',['┃','●','◆','✦','○','‖','▲','✕']],['オーラ','au',['なし','パルス','リング','グロー','きらめき']],['軌跡','tr',['なし','ライン','火花','もや','ひろがり','ながれ']]];
-  hooks.rewards?.(opts);
-  menu('きせかえ',CH[SEL.c].n,`<canvas id="pv" width="300" height="155"></canvas>
-   <div id="options">${opts.map(([t,key,a])=>`<div class="group"><h4>${t}</h4>${a.map((v,i)=>`<button data-key="${key}" data-n="${i}" aria-label="${t} ${v}" aria-pressed="${SEL[key]===i}" ${a===COLS?'style="--dot:'+v+'" class="dot"':''}>${a===COLS?'':v}</button>`).join('')}</div>`).join('')}</div>
-   ${hooks.rewardHint?.()||''}${button('ok','完了','primary')}`,{ok:title});
-  $('options').onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;
-    SEL[b.dataset.key]=+b.dataset.n;sv();
-    for(const opt of $('options').querySelectorAll('[data-key="'+b.dataset.key+'"]'))opt.setAttribute('aria-pressed',opt===b);
-  };preview(0);
-}
-function preview(t){
- const cv=$('pv');if(!cv)return;
- const c=cv.getContext('2d'),pc=COLS[SEL.col],sc=COLS[SEL.ac];
- c.clearRect(0,0,300,155);
- const y=76+Math.sin(t*2)*4;c.save();c.translate(150,y);c.scale(1.55,1.55);
- if(SEL.tr){
-   for(let i=0;i<26;i++){const q=(i*7.2+t*43)%50;
-     c.globalAlpha=1-q/50;ball(c,SEL.tr===1?0:Math.sin(i*45)*Math.min(q/3,SEL.tr===4?15:5),q+7,1.5,hooks.trailColor?.(SEL.tr,t+q*.02)||pc)}
-   c.globalAlpha=1;
- }
- aura(c,0,0,t,pc,sc,1);c.shadowBlur=16;c.shadowColor=pc;c.fillStyle='#fff';c.beginPath();core(c,0,0,10,SEL.sh);c.fill();c.shadowBlur=0;
- c.strokeStyle=sc;c.beginPath();c.ellipse(0,0,19,7,t,0,TAU);c.stroke();mark(c,0,0,10,'H');bdraw(c,0,-23-(t*32%40),pc,SEL.bl);c.restore();
-}
-
 // A pick queue keeps simultaneous upgrades separate and preserves the draw while reading the guide.
 function evolution(s){
   const bo=BON[s.lvl];let desc='';
@@ -329,8 +305,9 @@ function results(){
     ${s.rankEntry?scoreNameForm(true)+(s.rk>=10?'<small class="center">今回はTOP 10圏外です。名前は次回も使えます。</small>':''):''}
     <div class="box tip">${win?'実験成功！ 同じ融合を通常モードでも狙おう。':causeText(s.cause)}
       ${!l&&s.lvl===1?'<small>He まであと '+Math.max(0,s.need-s.xp)+' 経験値。黄色い電子を集めよう。</small>':''}
-      ${!l&&s.reward?'<small class="gold">'+s.reward+'</small>':''}</div>
+    </div>
     ${button('go','もう1回','primary','play')}
+    ${!l&&s.earned?s.earned.map(p=>prizeCard(p,true)).join(''):''}
     ${l?button('normal','この技を通常モードで狙う','','target'):''}
     <details class="box"><summary>プレイの詳細</summary>${pairs([['生存時間',clock(s.t)],['撃破数',s.kills],['最大コンボ',s.maxc],['かすり',s.graze],['ボス撃破',s.bd+'体'],['完成した融合技',a.join('、')||'なし'],['使用した技',UP.filter(u=>u.t==='s'&&s.u[u.k]).map(u=>u.n).join('、')||'なし'],...(!l?[['最高到達',label(bestLv)],['実績',AC.filter(a=>ach[a[0]]).length+' / '+AC.length]]:[])])}</details>
     <div class="row equal">${l?button('courses','コース選択'):button('hm','キャラ変更')+button('rk','ランキング')+button('sx','Xで投稿')}</div>
@@ -338,7 +315,11 @@ function results(){
       go:()=>start(l,s.goal),normal:()=>start(null,l.k),courses:hooks.lab,
       hm:characters,home:title,rk:()=>rankScr(results),sx:shareX
     });
-  if(s.rankEntry)bindScoreName(s.rankEntry)
+  if(s.rankEntry)bindScoreName(s.rankEntry);
+  if(!l&&s.earned)bindPrizes(s.cc,reward=>{
+    const y=ov.scrollTop;
+    custom({cc:s.cc,reward,back:()=>{results();ov.scrollTop=y}})
+  })
 }
 function shareX(){
   const t='アトム・サバイバーで '+S.score+' 点！ '+label(S.lvl)+'（Lv'+S.lvl+'）／ボス'+S.bd+'体撃破 #アトムサバイバー';
@@ -347,6 +328,7 @@ function shareX(){
 function start(lab=null,goal=''){
   reset();S.lab=lab;S.goal=goal;toast=null;shake=flash=0;
   if(lab)hooks.prepare(S);else applyCh();
+  S.outfit=Skins.equipped(S.cc);S.route=[];S.tilt=0;
   resume();snd(500,.12,'triangle',.07,400)
 }
 let last=0,pointer=null;
@@ -361,16 +343,24 @@ function resizeField(w,h){
   for(const arr of [S.en,S.eb,S.or,S.bu,S.bl,S.zn,S.boss?[S.boss]:[]]){
     for(const obj of arr){obj.x*=sx;if('y' in obj)obj.y*=sy;if('bx' in obj)obj.bx*=sx}
   }
+  if(S.route)S.route.length=0;
   S.px*=sx;S.py*=sy;tx=S.px;ty=S.py;stopDrag();
 }
 function loop(n){
   requestAnimationFrame(loop);
   const dt=Math.min(.033,Math.max(0,(n-last)/1000));last=n;
-  if(st==='title'){animateHero(n/1000);preview(n/1000);return}
+  if(closet){preview(n/1000);return}
+  if(st==='title'){animateHero(n/1000);return}
   if(st==='play'){
+    const px=S.px;
     upd(dt);
+    S.tilt=S.tilt*.8+Math.max(-1,Math.min(1,(S.px-px)*.38))*.2;
+    Skins.track(S.route,S.px,S.py,S.t);
     if(st==='pick')draw();
-    if(toast){toast.l-=dt;if(toast.l<=0)toast=null}
+    // The HUD gives warnings and evolution priority. Start counting when the notice is visible.
+    if(toast&&!(S.alertTime>0||S.hint>0||S.evoT>0)){
+      toast.l-=dt;if(toast.l<=0)toast=null
+    }
     if(!toast&&S.notices.length)toast={s:S.notices.shift(),l:1.7};
   }
   if(st==='dead'&&ov.className==='h'){

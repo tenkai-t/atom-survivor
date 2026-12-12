@@ -15,6 +15,109 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/{root.name}/"
 errors = []
 
+def check_wardrobe(page):
+    # New isolated profile with a pre-wardrobe outfit and all six pilots unlocked.
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(url)
+    page.evaluate("""async () => {
+      await navigator.serviceWorker.ready;
+      localStorage.as_sel = JSON.stringify({c:0,col:1,ac:0,mk:0,bl:3,au:3,tr:0});
+      localStorage.as_best = '310000';
+      localStorage.as_bk = '50';
+    }""")
+    page.wait_for_function("!!navigator.serviceWorker.controller")
+    page.context.set_offline(True)
+    page.reload()
+    saved = page.evaluate("({...localStorage})")
+    page.click("#skin")
+    assert page.inner_text("#styleName") == "一番星"
+    assert page.locator("[data-set]").count() == 6
+    assert page.evaluate("""() => {
+      const saved = JSON.stringify(S), rand = Math.random;
+      Math.random = () => { throw Error('preview used game RNG') };
+      try {
+        for (const b of document.querySelectorAll('[data-set]')) {
+          b.click();
+          for (let n=0;n<16;n++) preview(closet.last+.025);
+        }
+      } finally { Math.random=rand }
+      return saved === JSON.stringify(S)
+    }""")
+    page.click("#real")
+    page.hover("#before")
+    page.mouse.down()
+    assert page.evaluate("closet.compare")
+    page.mouse.move(120, 220)
+    assert page.evaluate("!closet.compare")
+    page.mouse.up()
+    page.click("#back")
+    page.click("#acceptWard")
+    assert page.evaluate("({...localStorage})") == saved
+    page.click("#album")
+    page.click('[data-prize="0"]')
+    assert "He ヘリウム" in page.inner_text("#trial")
+    page.click("[data-tab=saved]")
+    assert page.is_disabled("#apply") and page.is_disabled('[data-save="0"]')
+    assert page.evaluate("""!Skins.equip(0,closet.draft) &&
+      !Skins.saveFavorite(0,0,{name:'test',look:closet.draft})""")
+    page.click("#undoTrial")
+    page.click("#back")
+    page.click("#back")
+    assert page.evaluate("({...localStorage})") == saved
+    page.evaluate("() => {start(); S.lvl=2; evolution(S); hooks.reach(2); S.score=123; over('shot')}")
+    page.fill("#pn", "そら")
+    assert page.locator("[data-prize]").count() == 1
+    page.click('[data-prize="0"]')
+    assert page.evaluate("closet.draft.trail==='meteor' && !$('apply').disabled")
+    page.click("#apply")
+    page.click('[data-prize="0"]')
+    page.click("#back")
+    assert page.input_value("#pn") == "そら"
+    assert page.evaluate("rank.length===1 && rank[0].s===123 && rank[0].n==='そら'")
+    page.click("#go")
+    assert page.evaluate("S.outfit.trail==='meteor' && !S.earned")
+    page.reload()
+    page.click("#skin")
+    for w, h in [(375,667),(390,844),(430,932),(1366,850)]:
+        page.set_viewport_size({"width":w,"height":h})
+        assert page.evaluate("""() => {
+          const rect = id => $(id).getBoundingClientRect();
+          return ov.scrollWidth<=innerWidth && rect('pv').height>=170 &&
+            rect('parts').height>150 && rect('apply').bottom<=innerHeight &&
+            rect('apply').top>=rect('parts').bottom
+        }""")
+    page.click("[data-set=frost]")
+    page.click("[data-tab=body]")
+    page.click("[data-part=sub][data-id=pink]")
+    assert page.inner_text("#styleName") == "氷の結晶・アレンジ"
+    page.click("[data-tab=shot]")
+    assert page.locator("[data-part=shot]").count() == 12
+    page.click("#burst")
+    page.click("[data-tab=saved]")
+    page.click('[data-save="0"]')
+    page.fill("#lookName", "氷の星")
+    page.click("#acceptWard")
+    assert page.evaluate("Skins.equipped(0).trail==='meteor'")
+    page.click("#apply")
+    page.click("#chars")
+    page.click('[data-ch="5"]')
+    page.click("#choose")
+    page.click("#skin")
+    assert page.evaluate("Skins.favorites(5).every(v=>!v)")
+    page.click("[data-set=neon]")
+    page.click("#apply")
+    page.reload()
+    assert page.evaluate("""SEL.c===5 && Skins.equipped(5).base==='neon' &&
+        Skins.equipped(0).sub==='pink' && Skins.favorites(0)[0].name==='氷の星'""")
+    page.click("#lab")
+    page.click("[data-lab=plasma]")
+    page.click("#try")
+    assert page.evaluate("S.cc===0 && S.outfit.base==='frost' && S.outfit.sub==='pink'")
+    page.context.close()
+    print("Wardrobe, reward previews, scores, separate pilots and offline restart passed")
+
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     page = browser.new_page(viewport={"width": 375, "height": 667}, has_touch=True)
@@ -126,6 +229,7 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width":width,"height":height})
         page.evaluate("title()")
         assert page.evaluate("ov.scrollWidth<=innerWidth && $('st').getBoundingClientRect().bottom<innerHeight")
+    check_wardrobe(browser.new_page(viewport={'width':390,'height':844},has_touch=True))
     browser.close()
     assert not errors, errors
 server.shutdown()

@@ -25,8 +25,8 @@ hooks.reach=lv=>{
   progress.reached=lv;storeCollection();
   const p=ends.indexOf(lv);
   if(p<0)return;
-  S.reward='第'+(p+1)+'周期 完成！ 「'+prizeNames[p]+'」を獲得';
-  S.notices.unshift(S.reward);
+  (S.earned??=[]).push(p);
+  S.notices.unshift('第'+(p+1)+'周期 完成！ 「'+prizeNames[p]+'」を獲得');
 };
 hooks.goal=()=>{
   const n=progress.reached;
@@ -36,22 +36,6 @@ hooks.goal=()=>{
   return '次は '+label(n+1)+'　・　第'+p+'周期 あと'+(ends[p-1]-n)+'種'
 };
 const countPrizes=()=>ends.filter(e=>e<=progress.reached).length;
-hooks.rewards=opts=>{
-  opts.find(a=>a[1]==='tr')[2].push(...prizeNames.slice(0,Math.min(countPrizes(),3)));
-  opts.find(a=>a[1]==='au')[2].push(...prizeNames.slice(3,countPrizes()));
-};
-hooks.rewardHint=()=>`<small class="gold">周期のごほうび　${countPrizes()} / 7　${countPrizes()<7?'次は '+symbol(ends[countPrizes()])+' で「'+prizeNames[countPrizes()]+'」':'すべて獲得！'}</small>`;
-hooks.trailColor=(id,t)=>id===6?'#ffed8c':id===7?'#a29aff':id===8?`hsl(${t*155%360},90%,72%)`:null;
-function rewardTrail(x,y,id){
-  ctx.save();const t=S.t;
-  for(let j=0;j<20;j++){
-    const col=hooks.trailColor(id,t+j*.047),d=id===6?0:Math.sin(t*7+j*.24)*7;
-    ctx.globalAlpha=1-j/20;
-    ball(ctx,x+d,y+10+j*2.9,id===6?2:2.6,col);
-    if(id===7)ball(ctx,x-d,y+10+j*2.9,2,'#ff9ee4');
-  }
-  ctx.restore();
-}
 function rewardAura(c,x,y,t,id,k){
   c.save();c.translate(x,y);c.scale(k,k);
   const n=[6,12,5,16][id-5]||6;
@@ -115,11 +99,15 @@ function perPeriod(p){
   return `<div class="periods">${ends.map((_,i)=>`<button data-period="${i+1}" class="${p===i+1?'on':''}">${i+1}</button>`).join('')}</div>
   <div class="spread"><h3>第${p}周期　${symbol(start)} ～ ${symbol(end)}</h3><small>${got} / ${end-start+1}</small></div>
   <div class="elementGrid">${Array.from({length:end-start+1},(_,i)=>cell(i+start)).join('')}</div>
-  <div class="box prize">${icon('trophy')}第${p}周期 ${p<=3?'軌跡':'オーラ'}「${prizeNames[p-1]}」 ${end<=progress.reached?'獲得済み':'まであと'+(end-start+1-got)+'種'}</div>`;
+  ${prizeCard(p-1)}`;
 }
 function album(mode='list',p=period(progress.reached),scroll=0,offset=0){
   st='title';
   const n=progress.reached,rate=(n*100/118).toFixed(1);
+  const openLook=reward=>{
+    const y=ov.scrollTop,x=ov.querySelector('.scrolltable')?.scrollLeft||0;
+    custom({reward,back:()=>album(mode,p,y,x)})
+  };
   menu('元素図鑑',rate+'%',`<div class="box">
     <div class="spread"><h3>到達　${n} / 118</h3><small class="gold">★ ボス撃破　${defeated.size} / 118</small></div>
     <progress max="118" value="${n}"></progress><small>${hooks.goal()}</small></div>
@@ -127,7 +115,8 @@ function album(mode='list',p=period(progress.reached),scroll=0,offset=0){
     ${mode==='table'?tableCells():perPeriod(p)}
     <div class="legend"><span class="accent">● 到達</span><span>○ 未到達</span><span class="gold">★ ボス撃破</span></div>
     <small>暗いマスもタップで読めるよ。通常モードで進化すると光ります。</small>
-    ${button('closet','きせかえを見る','','suit')}`,{periods:()=>album('list',p),table:()=>album('table',p),closet:custom},title,'panel album '+mode+'View');
+    ${button('closet','きせかえを見る','','suit')}`,{periods:()=>album('list',p),table:()=>album('table',p),closet:()=>openLook(-1)},title,'panel album '+mode+'View');
+  bindPrizes(SEL.c,openLook);
   ov.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>album('list',+b.dataset.period));
   const sc=ov.querySelector('.scrolltable');if(sc)sc.scrollLeft=offset;ov.scrollTop=scroll;
   ov.querySelectorAll('[data-element]').forEach(b=>b.onclick=()=>{
