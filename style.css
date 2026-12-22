@@ -132,3 +132,17 @@ progress{width:100%;accent-color:var(--a);height:10px}
 .elementView p{font-size:16px;margin:15px auto 4px;max-width:340px;text-align:left}.refs a{color:var(--a);font-size:13px;display:block;padding:8px 0}
 @media(max-width:350px){.elementGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
+
+.fieldGuide .shell{gap:10px}
+.fieldGuide header h2{font-size:18px}
+.fieldGuide .exhibit{padding:13px 15px;background:radial-gradient(ellipse at 50% 42%,#17274e,#07122b 74%);border-color:#6ba9ea52}
+.exhibit h3{color:var(--gem);font-size:clamp(14px,4.4vw,18px)}
+.exhibit small{font-weight:700;color:#e1efff;white-space:nowrap;font-size:clamp(10px,3.3vw,14px)}
+.exhibit canvas{display:block;width:100%;max-height:200px;object-fit:contain;margin:auto}
+.exhibit p{min-height:3.4em;margin-top:0}
+.specimens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.specimens button{position:relative;min-width:0;padding:6px 0;flex-direction:column;gap:0;font-size:12px}
+.specimens span{width:100%;max-width:46px;aspect-ratio:1;background-image:url("./crystals.webp");background-size:500% 500%}
+.specimens i{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#ffda7e}
+.fieldGuide .box small:not(.spread small){margin-top:6px}
+@media(max-height:700px){.exhibit canvas{max-height:128px}.fieldGuide .shell{gap:7px}.specimens span{max-width:34px}}

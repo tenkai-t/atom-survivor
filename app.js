@@ -128,7 +128,9 @@ function help(){
     ['03　技を融合','強化画面で技を集めよう。決まった2つの技を最大まで育てると、次の強化で融合できるよ。'],
     ['04　ボスに挑戦','最初のボスは30秒以上生き残り、1,000点に達すると登場。シールドがないときに当たるとゲームオーバー。ギリギリで敵をかすめると点数アップ！'],
     ['05　融合ラボで練習','好きな技を3分で試そう。ラボは専用の記録に残り、通常モードのキャラ解放やランキングには影響しないよ。'],
-    ['06　周期表を集めよう','通常モードで進化した元素は図鑑で光るよ。周期をそろえると、きせかえで使える軌跡やオーラをもらえるよ。']
+    ['06　炭素の列を抜けよう','緑の「すき間」は炭素の列が途切れる場所。星が光る炭素は壊しやすいよ。敵弾には気をつけて！'],
+    ['07　敵の化学反応','通常モードで光の線が敵をつないだら、1体倒して反応阻止で＋50点。合体後の化合物を倒すと＋200点。元素図鑑で動きを見られるよ。'],
+    ['08　周期表を集めよう','通常モードで進化した元素は図鑑で光るよ。周期をそろえると、きせかえで使える軌跡やオーラをもらえるよ。']
   ].map(([t,p])=>`<div class="box"><h3>${t}</h3><p>${p}</p></div>`).join('')+button('done','もどる'),{done:title})
 }
 function achv(){
@@ -266,12 +268,18 @@ function pauseMenu(){
     <div class="box"><h3>${s.lab?'融合ラボ ・ '+s.lab.name:CH[s.cc].n}</h3>
     ${s.lab?'<p>'+hooks.labInfo(s)+'</p>':''}
     ${pairs([['元素',label(s.lvl)+'  Lv.'+s.lvl],['経験値',s.xp+' / '+s.need],['攻撃',Math.round(s.dmg*(s.dmgm||1)*10)/10+' × '+s.shots+'発'],['シールド',s.shield],['技・強化',[...items,...fused(s)].join('、')||'なし']])}</div>
+    ${button('fieldGuide','敵と化学反応','violet','lab')}
     ${button('gear','設定','','gear')}${button('qt','タイトルへ戻る','','home')}`,
-    {rs:resume,gear:()=>settings(pauseMenu),qt:()=>menu('プレイを終了','',`<p>今回のプレイを終了しますか？</p>${button('quit','終了してタイトルへ')}${button('cancel','プレイに戻る','primary')}`,{quit:title,cancel:pauseMenu},pauseMenu)},resume);
+    {rs:resume,fieldGuide:()=>{
+      const r=s.reaction?.r||s.en.find(e=>e.product)?.product;
+      FieldGuide.open(pauseMenu,'chem',Math.max(0,Chemistry.recipes.indexOf(r)));
+    },gear:()=>settings(pauseMenu),qt:()=>menu('プレイを終了','',`<p>今回のプレイを終了しますか？</p>${button('quit','終了してタイトルへ')}${button('cancel','プレイに戻る','primary')}`,{quit:title,cancel:pauseMenu},pauseMenu)},resume);
   hooks.bindGuide?.(pauseMenu);
 }
 const fused=s=>FU.filter(f=>s.u[f.k]).map(f=>f.n);
 function causeText(why){
+  const compound=Chemistry.recipes.find(r=>r.k===why);
+  if(compound)return compound.name+'に接触。'+compound.hint;
   return ({
     wave:'炭素の列に接触。次は光るすき間へ移動しよう。',
     shot:'敵の弾に当たった。赤いひし形を横にかわそう。',
@@ -309,7 +317,7 @@ function results(){
     ${button('go','もう1回','primary','play')}
     ${!l&&s.earned?s.earned.map(p=>prizeCard(p,true)).join(''):''}
     ${l?button('normal','この技を通常モードで狙う','','target'):''}
-    <details class="box"><summary>プレイの詳細</summary>${pairs([['生存時間',clock(s.t)],['撃破数',s.kills],['最大コンボ',s.maxc],['かすり',s.graze],['ボス撃破',s.bd+'体'],['完成した融合技',a.join('、')||'なし'],['使用した技',UP.filter(u=>u.t==='s'&&s.u[u.k]).map(u=>u.n).join('、')||'なし'],...(!l?[['最高到達',label(bestLv)],['実績',AC.filter(a=>ach[a[0]]).length+' / '+AC.length]]:[])])}</details>
+    <details class="box"><summary>プレイの詳細</summary>${pairs([['生存時間',clock(s.t)],['撃破数',s.kills],['最大コンボ',s.maxc],['かすり',s.graze],['ボス撃破',s.bd+'体'],['完成した融合技',a.join('、')||'なし'],['使用した技',UP.filter(u=>u.t==='s'&&s.u[u.k]).map(u=>u.n).join('、')||'なし'],...(!l?[['反応阻止',s.stops+'回'],['化合物撃破',s.products+'体'],['最高到達',label(bestLv)],['実績',AC.filter(a=>ach[a[0]]).length+' / '+AC.length]]:[])])}</details>
     <div class="row equal">${l?button('courses','コース選択'):button('hm','キャラ変更')+button('rk','ランキング')+button('sx','Xで投稿')}</div>
     ${button('home','タイトルへ','plain','home')}`,'panel results',{
       go:()=>start(l,s.goal),normal:()=>start(null,l.k),courses:hooks.lab,
@@ -343,6 +351,7 @@ function resizeField(w,h){
   for(const arr of [S.en,S.eb,S.or,S.bu,S.bl,S.zn,S.boss?[S.boss]:[]]){
     for(const obj of arr){obj.x*=sx;if('y' in obj)obj.y*=sy;if('bx' in obj)obj.bx*=sx}
   }
+  Chemistry.resize(S,sx,sy);
   if(S.route)S.route.length=0;
   S.px*=sx;S.py*=sy;tx=S.px;ty=S.py;stopDrag();
 }
@@ -350,6 +359,7 @@ function loop(n){
   requestAnimationFrame(loop);
   const dt=Math.min(.033,Math.max(0,(n-last)/1000));last=n;
   if(closet){preview(n/1000);return}
+  if($('displayCase')){FieldGuide.paint(n/1000);return}
   if(st==='title'){animateHero(n/1000);return}
   if(st==='play'){
     const px=S.px;
@@ -358,7 +368,7 @@ function loop(n){
     Skins.track(S.route,S.px,S.py,S.t);
     if(st==='pick')draw();
     // The HUD gives warnings and evolution priority. Start counting when the notice is visible.
-    if(toast&&!(S.alertTime>0||S.hint>0||S.evoT>0)){
+    if(toast&&!(S.reaction||S.alertTime>0||S.hint>0||S.evoT>0)){
       toast.l-=dt;if(toast.l<=0)toast=null
     }
     if(!toast&&S.notices.length)toast={s:S.notices.shift(),l:1.7};

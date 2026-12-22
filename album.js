@@ -108,14 +108,14 @@ function album(mode='list',p=period(progress.reached),scroll=0,offset=0){
     const y=ov.scrollTop,x=ov.querySelector('.scrolltable')?.scrollLeft||0;
     custom({reward,back:()=>album(mode,p,y,x)})
   };
-  menu('元素図鑑',rate+'%',`<div class="box">
+  menu('元素図鑑',rate+'%',`${button('fieldGuide','敵と化学反応','violet','lab')}<div class="box">
     <div class="spread"><h3>到達　${n} / 118</h3><small class="gold">★ ボス撃破　${defeated.size} / 118</small></div>
     <progress max="118" value="${n}"></progress><small>${hooks.goal()}</small></div>
     <div class="row equal">${button('periods','周期ごと',mode==='list'?'on':'')}${button('table','周期表',mode==='table'?'on':'')}</div>
     ${mode==='table'?tableCells():perPeriod(p)}
     <div class="legend"><span class="accent">● 到達</span><span>○ 未到達</span><span class="gold">★ ボス撃破</span></div>
     <small>暗いマスもタップで読めるよ。通常モードで進化すると光ります。</small>
-    ${button('closet','きせかえを見る','','suit')}`,{periods:()=>album('list',p),table:()=>album('table',p),closet:()=>openLook(-1)},title,'panel album '+mode+'View');
+    ${button('closet','きせかえを見る','','suit')}`,{fieldGuide:()=>FieldGuide.open(()=>album(mode,p)),periods:()=>album('list',p),table:()=>album('table',p),closet:()=>openLook(-1)},title,'panel album '+mode+'View');
   bindPrizes(SEL.c,openLook);
   ov.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>album('list',+b.dataset.period));
   const sc=ov.querySelector('.scrolltable');if(sc)sc.scrollLeft=offset;ov.scrollTop=scroll;

@@ -93,15 +93,6 @@ function barText(y,msg,color,size=14){
 }
 function drawHUD(s){
   ctx.save();
-  if(s.gapTime>0){
-    const gap=s.gap??s.en.find(e=>e.wave)?.gap;
-    if(gap!=null){
-      const x=W*(gap+1)/6;ctx.fillStyle='#4dffd21c';ctx.fillRect(x-W/6,SAT+100,W/3,H-SAT-180-SAB);
-      ctx.strokeStyle='#63ffe3';ctx.lineWidth=2;
-      for(let i=0;i<3;i++){const y=SAT+145+12*i+Math.sin(s.t*6)*5;ctx.beginPath();ctx.moveTo(x-10,y+7);ctx.lineTo(x,y);ctx.lineTo(x+10,y+7);ctx.stroke()}
-      if(s.waveCount<2){ctx.fillStyle='#aaffed';ctx.textAlign='center';ctx.font='bold 13px system-ui';ctx.fillText('すき間',x,SAT+136)}
-    }
-  }
   ctx.fillStyle='#03091ad9';ctx.fillRect(0,0,W,SAT+56);ctx.fillRect(0,H-SAB-64,W,64+SAB);
   const y=SAT+7;
   ctx.textAlign='left';ctx.textBaseline='top';ctx.font='bold 21px system-ui';ctx.fillStyle='#fff';
@@ -118,6 +109,7 @@ function drawHUD(s){
   let row=y+(s.boss?94:71);
   if(s.lvl===1&&!s.boss){barText(row,'H 水素  →  He ヘリウム     '+s.xp+' / '+s.need,'#ffe486',13);row+=35}
   if(s.alertTime>0)barText(row,'⚠   '+s.alert,'#ff999b',15);
+  else if(s.reaction)barText(row,Chemistry.formula(s.reaction.r)+'　1体倒して阻止！','#99ffee',13);
   else if(s.hint>0)barText(row,'黄色い電子を集めよう','#ffe486');
   else if(s.evoT>0)barText(row,s.evoText,'#80fbff');
   else if(toast)barText(row,toast.s,'#82efb8',13);
