@@ -70,12 +70,16 @@ function logo(){
  <g fill="url(#ice)">${line('SURVIVOR',10,72,1.025)}</g></svg>`
 }
 const styles=['強化を4つから選べる万能型','敵に近づくほど技が強くなる','シールドが自動で回復','リスクを力に変える高火力型','小さな体でかすりを狙う','レーザーを極める光の使い手'];
+const gameRelease=document.querySelector('meta[name="atom-release"]')?.content||'2.7.1';
+let updatePending=false;
 function title(){
+  if(updatePending){location.reload();return}
   st='title';if(!unl(SEL.c))SEL.c=0;
   SEL.sh=SEL.c;const ch=CH[SEL.c];
   const target=hooks.goal();
   screen(`<div class="toprow">
     <div class="record">${icon('trophy')}<div><small>BEST SCORE</small><b>${num(best)}</b></div></div>
+    <small class="release">v${gameRelease}</small>
     <div class="row">${button('help','<span class="sr">遊び方</span>','round','help')}${button('gear','<span class="sr">設定</span>','round','gear')}</div>
     </div>
     <div class="brand">${logo()}<div class="kicker">アトム・サバイバー</div></div>

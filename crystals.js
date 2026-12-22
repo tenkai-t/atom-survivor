@@ -4,9 +4,9 @@ const Crystals=(()=>{
   const extra=('HCl CH4 H2O2 FeCl3 Na2O AgCl Fe3O4 MgCl2 PbO Ag2O NaBr AgBr CsCl CO BrCl SiO2 CaCO3 Fe2O3 '+
     'H2CO3 MgCO3 NaOH N S Ca K Cu Si Al F NH3 NO2 SO2 NaF CaO KCl CuSO4 H2SO4 CaF2 KOH Al2O3 CuO Na2CO3 HNO3 Ca(OH)2 NH4Cl').split(' ');
   const atlas=new Image();
-  atlas.src='./reactions.webp';
+  atlas.src='./reactions.webp?v='+gameRelease;
   const img=new Image();
-  img.src='./crystals.webp';
+  img.src='./crystals.webp?v='+gameRelease;
   const colors={ice:'#71cfff',violet:'#ce87ff',solar:'#ffb74c'};
   function sprite(c,key,x,y,r,t,seed=0,label=''){
     const i=keys.indexOf(key),a=t*2.8+seed,col=ET[key]?.c||colors[key];

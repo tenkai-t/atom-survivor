@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="atom-release" content="2.7.1">
 <title>アトム・サバイバー</title>
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -10,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="アトム・サバイバー">
-<link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./closet.css">
+<link rel="stylesheet" href="./style.css?v=2.7.1">
+<link rel="stylesheet" href="./closet.css?v=2.7.1">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -19,26 +20,47 @@
 <div id="probe"></div>
 <main id="ov"></main>
 <button id="pz" aria-label="一時停止" hidden><i></i><i></i></button>
-<script src="./elements.js"></script>
-<script src="./game.js"></script>
-<script src="./scenes.js"></script>
-<script src="./app.js"></script>
-<script src="./fusion.js"></script>
-<script src="./lab.js"></script>
-<script src="./facts.js"></script>
-<script src="./album.js"></script>
-<script src="./skins.js"></script>
-<script src="./closet.js"></script>
-<script src="./crystals.js"></script>
-<script src="./encounters.js"></script>
-<script src="./reaction-data.js"></script>
-<script src="./reaction-skills.js"></script>
-<script src="./chemistry.js"></script>
-<script src="./field-guide.js"></script>
+<script src="./elements.js?v=2.7.1"></script>
+<script src="./game.js?v=2.7.1"></script>
+<script src="./scenes.js?v=2.7.1"></script>
+<script src="./app.js?v=2.7.1"></script>
+<script src="./fusion.js?v=2.7.1"></script>
+<script src="./lab.js?v=2.7.1"></script>
+<script src="./facts.js?v=2.7.1"></script>
+<script src="./album.js?v=2.7.1"></script>
+<script src="./skins.js?v=2.7.1"></script>
+<script src="./closet.js?v=2.7.1"></script>
+<script src="./crystals.js?v=2.7.1"></script>
+<script src="./encounters.js?v=2.7.1"></script>
+<script src="./reaction-data.js?v=2.7.1"></script>
+<script src="./reaction-skills.js?v=2.7.1"></script>
+<script src="./chemistry.js?v=2.7.1"></script>
+<script src="./field-guide.js?v=2.7.1"></script>
 <script>
 boot();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(console.warn);
+  const sw=navigator.serviceWorker;
+  const check=()=>sw.controller?.postMessage('atom:version');
+  sw.addEventListener('message',e=>{
+    if(e.source!==sw.controller||e.data?.type!=='atom:version')return;
+    // Never interrupt play, score entry or an unsaved outfit.
+    updatePending=e.data.version.localeCompare(gameRelease,'en',{numeric:true})>0;
+    if(updatePending&&st==='title'&&ov.classList.contains('home'))location.reload();
+  });
+  sw.addEventListener('controllerchange',check);
+  addEventListener('pageshow',check);
+  sw.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+    check();
+    let lastCheck=Date.now();
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)return;
+      check();
+      if(Date.now()-lastCheck>60000){
+        lastCheck=Date.now();
+        reg.update().catch(()=>{}); // Offline play is still available.
+      }
+    });
+  }).catch(console.warn);
 }
 </script>
 </body>
