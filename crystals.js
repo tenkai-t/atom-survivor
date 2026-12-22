@@ -1,6 +1,10 @@
-// One texture for the battlefield and the field guide. The collision radius is independent of the glints.
+// Shared textures for the battlefield and the field guide. The collision radius is independent of the glints.
 const Crystals=(()=>{
   const keys='C Mg Fe Hg Au P Na Cl NaCl U Ra Ag Pb Xe Br Cs H O H2O CO2 FeO MgO ice violet solar'.split(' ');
+  const extra=('HCl CH4 H2O2 FeCl3 Na2O AgCl Fe3O4 MgCl2 PbO Ag2O NaBr AgBr CsCl CO BrCl SiO2 CaCO3 Fe2O3 '+
+    'H2CO3 MgCO3 NaOH N S Ca K Cu Si Al F NH3 NO2 SO2 NaF CaO KCl CuSO4 H2SO4 CaF2 KOH Al2O3 CuO Na2CO3 HNO3 Ca(OH)2 NH4Cl').split(' ');
+  const atlas=new Image();
+  atlas.src='./reactions.webp';
   const img=new Image();
   img.src='./crystals.webp';
   const colors={ice:'#71cfff',violet:'#ce87ff',solar:'#ffb74c'};
@@ -12,17 +16,20 @@ const Crystals=(()=>{
     c.scale(1+wave*(liquid?.09:.028),1-wave*(liquid?.07:.014));
     // Fit the widest facet just outside the hit circle.
     const size=r*(key==='C'?1.17:1.105);
-    const ready=i>=0&&img.naturalWidth>0;
-    if(ready)c.drawImage(img,i%5*224,Math.floor(i/5)*224,224,224,-size,-size,2*size,2*size);
+    const j=i<0?extra.indexOf(key):-1;
+    const ready=j>=0?atlas.naturalWidth>0:i>=0&&img.naturalWidth>0;
+    if(ready&&j>=0)c.drawImage(atlas,j%9*176,Math.floor(j/9)*176,176,176,-size,-size,2*size,2*size);
+    else if(ready)c.drawImage(img,i%5*224,Math.floor(i/5)*224,224,224,-size,-size,2*size,2*size);
     else {ball(c,0,0,r,col);ball(c,0,0,r*.86,'#111531')}
-    if(label||!ready||r<19){
+    if(j>=0||label||!ready||r<19){
       if(!label&&ready){
         const g=c.createRadialGradient(0,0,r*.29,0,0,r*.60);
         g.addColorStop(0,'#090b1a');g.addColorStop(.48,'#090b1afa');g.addColorStop(1,'#090b1a00');
         ball(c,0,0,r*.77,g);
       }
-      c.font='800 '+Math.max(10,r*(label?.78:.79))+'px system-ui';
-      c.fillStyle='#fff';c.strokeStyle='#070a1c';c.lineWidth=1.7;
+      if(j>=0)label=ReactionBook.sub(key);
+      c.font='800 '+Math.max(10,r*(j>=0&&key.length>2?.56:.78))+'px system-ui';
+      c.fillStyle='#fff';c.strokeStyle='#070a1c';c.lineWidth=j>=0?Math.max(2.5,r*.105):1.7;
       c.textAlign='center';c.textBaseline='middle';
       c.strokeText(label||key,0,.03*r,1.43*r);c.fillText(label||key,0,.03*r,1.43*r);
     }
@@ -55,7 +62,7 @@ const Crystals=(()=>{
       c.fillStyle=col+'65';c.beginPath();c.moveTo(x-.35*r,y-.52*r);c.lineTo(x,y-r*trail);c.lineTo(x+.35*r,y-.52*r);c.fill();
     }
     if(e.warpX!=null){
-      c.setLineDash([3,4]);ring(c,e.warpX,y+Math.max(0,e.bk)*e.vy,r,'#94e4ff',0,TAU,1.4);c.setLineDash([]);
+      c.setLineDash([3,4]);ring(c,e.warpX,y+Math.max(0,e.bk??e.cast)*e.vy,r,'#94e4ff',0,TAU,1.4);c.setLineDash([]);
     }
     if(charge<=.55&&e.fz<=0&&!e.linking&&y<S.py-70){
       const q=Math.max(0,charge)/.55;
@@ -65,7 +72,16 @@ const Crystals=(()=>{
         c.setLineDash([3,5]);c.strokeStyle='#ffc35e';c.beginPath();c.moveTo(x,y+r);c.lineTo(x,y+r+94);c.stroke();c.setLineDash([]);
       }
     }
+    ReactionSkills.effects(c,e,t);
+    if(e.product&&e.product.benefit&&!e.linking){
+      glint(c,x+r*.74,y-r*.76,7,'#83ffd6');
+    }
+    c.save();
+    if((k==='CO'&&Math.sin(t*3)>.1||e.stealth>t)&&!e.linking){
+      ring(c,x,y,r,'#bde1ff',0,TAU,1.2);c.globalAlpha=.32;
+    }
     sprite(c,k,x,y,r,e.fz>0?0:t,e.ph);
+    c.restore();
     cracks(c,e);
     if(e.hitUntil>t)ring(c,x,y,r,'#fff9',0,TAU,2);
     if(e.fz>0){ball(c,x,y,r,'#65eaff44');ring(c,x,y,r,'#cfffff',0,TAU,2)}
@@ -101,5 +117,5 @@ const Crystals=(()=>{
     }
     c.restore();
   }
-  return {sprite,enemy,ring,cracks,shatter,debris,keys,colors};
+  return {sprite,enemy,ring,cracks,shatter,debris,keys,colors,has:k=>keys.includes(k)||extra.includes(k),loaded:()=>img.naturalWidth>0&&atlas.naturalWidth>0};
 })();

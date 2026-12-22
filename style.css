@@ -142,7 +142,28 @@ progress{width:100%;accent-color:var(--a);height:10px}
 .exhibit p{min-height:3.4em;margin-top:0}
 .specimens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .specimens button{position:relative;min-width:0;padding:6px 0;flex-direction:column;gap:0;font-size:12px}
-.specimens span{width:100%;max-width:46px;aspect-ratio:1;background-image:url("./crystals.webp");background-size:500% 500%}
 .specimens i{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#ffda7e}
 .fieldGuide .box small:not(.spread small){margin-top:6px}
 @media(max-height:700px){.exhibit canvas{max-height:128px}.fieldGuide .shell{gap:7px}.specimens span{max-width:34px}}
+
+.fieldGuide .shell{gap:9px}
+.fieldGuide .tabs button,.pagination button{font-size:13px;min-height:38px;padding:6px 10px}
+.fieldGuide .tabs #chain{color:#ffe092}
+.fieldGuide .exhibit{padding:12px 15px}
+.fieldGuide .exhibit canvas{max-height:148px}
+.fieldGuide .exhibit p{font-size:13px;line-height:1.6;min-height:3.2em;margin-top:6px}
+.exhibit .spread b{font-size:11px;white-space:nowrap}
+.exhibit .eq{text-align:center;letter-spacing:.04em;font-weight:700;font-size:14px;margin-top:3px}
+.exhibit .perk{color:#93ffdc;background:#0e313e;border-radius:10px;text-align:center;font-size:13px;font-weight:700;padding:5px}
+.specimens canvas{width:42px;max-width:100%;height:auto;display:block}
+.specimens.perks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.specimens.perks button{display:flex;flex-direction:row;gap:4px;padding:4px 0}
+.pagination{justify-content:center;gap:18px;font-size:12px;color:#b4cfec}
+.pagination button{min-width:78px}
+@media(max-height:710px),(max-width:355px){
+ .fieldGuide .shell{gap:6px}.fieldGuide .exhibit canvas{max-height:110px}
+ .fieldGuide header{margin-bottom:0}.fieldGuide .exhibit{padding:9px 11px}
+ .fieldGuide .exhibit p{min-height:auto;font-size:12px}
+ .specimens canvas{width:34px}.specimens button{font-size:11px}.specimens.perks button{gap:1px}
+ .fieldGuide .tabs button{font-size:12px;padding:5px 2px}
+}

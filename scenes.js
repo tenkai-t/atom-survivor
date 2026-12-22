@@ -109,7 +109,10 @@ function drawHUD(s){
   let row=y+(s.boss?94:71);
   if(s.lvl===1&&!s.boss){barText(row,'H 水素  →  He ヘリウム     '+s.xp+' / '+s.need,'#ffe486',13);row+=35}
   if(s.alertTime>0)barText(row,'⚠   '+s.alert,'#ff999b',15);
-  else if(s.reaction)barText(row,Chemistry.formula(s.reaction.r)+'　1体倒して阻止！','#99ffee',13);
+  else if(s.reaction){
+    const r=s.reaction.r;
+    barText(row,(r.chain?'連鎖  ':'')+r.formula+'　'+(r.benefit||'阻止 ＋50 / 撃破 ＋'+r.points),r.chain?'#ffda75':'#99ffee',12);
+  }
   else if(s.hint>0)barText(row,'黄色い電子を集めよう','#ffe486');
   else if(s.evoT>0)barText(row,s.evoText,'#80fbff');
   else if(toast)barText(row,toast.s,'#82efb8',13);

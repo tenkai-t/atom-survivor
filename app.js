@@ -129,7 +129,7 @@ function help(){
     ['04　ボスに挑戦','最初のボスは30秒以上生き残り、1,000点に達すると登場。シールドがないときに当たるとゲームオーバー。ギリギリで敵をかすめると点数アップ！'],
     ['05　融合ラボで練習','好きな技を3分で試そう。ラボは専用の記録に残り、通常モードのキャラ解放やランキングには影響しないよ。'],
     ['06　炭素の列を抜けよう','緑の「すき間」は炭素の列が途切れる場所。星が光る炭素は壊しやすいよ。敵弾には気をつけて！'],
-    ['07　敵の化学反応','通常モードで光の線が敵をつないだら、1体倒して反応阻止で＋50点。合体後の化合物を倒すと＋200点。元素図鑑で動きを見られるよ。'],
+    ['07　敵の化学反応','通常モードで光の線が敵をつないだら、1体倒して反応阻止で＋50点。合体後に倒すとレア度に応じて＋200〜2,000点。金色の点線は連鎖反応。水や真珠など6種類には特別な恩恵があるよ。'],
     ['08　周期表を集めよう','通常モードで進化した元素は図鑑で光るよ。周期をそろえると、きせかえで使える軌跡やオーラをもらえるよ。']
   ].map(([t,p])=>`<div class="box"><h3>${t}</h3><p>${p}</p></div>`).join('')+button('done','もどる'),{done:title})
 }
@@ -229,8 +229,8 @@ function nextPick(){
   showPick();
 }
 function showPick(){
-  const s=S,r=s.current,elite=r.kind==='elite',timed=r.kind==='timed';
-  screen(`<div class="spread"><div><small class="accent">${elite?'エリート撃破':timed?'融合ラボ ・ '+clock(r.at):'進化！　Lv.'+r.lv}</small><h2>${timed?s.lab.name:label(r.lv)}</h2></div>
+  const s=S,r=s.current,pearl=r.kind==='pearl',elite=r.kind==='elite',timed=r.kind==='timed';
+  screen(`<div class="spread"><div><small class="accent">${pearl?'真珠の恵み':elite?'エリート撃破':timed?'融合ラボ ・ '+clock(r.at):'進化！　Lv.'+r.lv}</small><h2>${pearl?'ボーナス強化':timed?s.lab.name:label(r.lv)}</h2></div>
    <div class="slots">技 ${cnt('s')}/${slotsS()}　パッシブ ${cnt('p')}/${slotsP()}${r.desc?'<small>★ '+r.desc+'</small>':''}</div></div>
    ${hooks.guideBar?.(s)||''}
    <h4>${timed?'素材を育てて融合しよう':'強化を1つ選ぼう'}</h4>
@@ -317,7 +317,7 @@ function results(){
     ${button('go','もう1回','primary','play')}
     ${!l&&s.earned?s.earned.map(p=>prizeCard(p,true)).join(''):''}
     ${l?button('normal','この技を通常モードで狙う','','target'):''}
-    <details class="box"><summary>プレイの詳細</summary>${pairs([['生存時間',clock(s.t)],['撃破数',s.kills],['最大コンボ',s.maxc],['かすり',s.graze],['ボス撃破',s.bd+'体'],['完成した融合技',a.join('、')||'なし'],['使用した技',UP.filter(u=>u.t==='s'&&s.u[u.k]).map(u=>u.n).join('、')||'なし'],...(!l?[['反応阻止',s.stops+'回'],['化合物撃破',s.products+'体'],['最高到達',label(bestLv)],['実績',AC.filter(a=>ach[a[0]]).length+' / '+AC.length]]:[])])}</details>
+    <details class="box"><summary>プレイの詳細</summary>${pairs([['生存時間',clock(s.t)],['撃破数',s.kills],['最大コンボ',s.maxc],['かすり',s.graze],['ボス撃破',s.bd+'体'],['完成した融合技',a.join('、')||'なし'],['使用した技',UP.filter(u=>u.t==='s'&&s.u[u.k]).map(u=>u.n).join('、')||'なし'],...(!l?[['連鎖反応',s.chains+'回'],['撃破の恩恵',s.benefits+'回'],['反応阻止',s.stops+'回'],['化合物撃破',s.products+'体'],['最高到達',label(bestLv)],['実績',AC.filter(a=>ach[a[0]]).length+' / '+AC.length]]:[])])}</details>
     <div class="row equal">${l?button('courses','コース選択'):button('hm','キャラ変更')+button('rk','ランキング')+button('sx','Xで投稿')}</div>
     ${button('home','タイトルへ','plain','home')}`,'panel results',{
       go:()=>start(l,s.goal),normal:()=>start(null,l.k),courses:hooks.lab,
